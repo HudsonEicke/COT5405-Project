@@ -14,9 +14,9 @@ private:
     //For Ford-Fulkerson
 
     //For Push-Relabel
-    void preflow(int s);
-    bool push(int u);
-    void relabel(int u);
+    void preflow(int src);
+    bool push(int vertex);
+    void relabel(int vertex);
 
 public:
     explicit FlowNetwork(int vertexCount);
@@ -24,7 +24,7 @@ public:
     void addEdge(int src, int dest, std::int64_t cap);
     void reset();
 
-    std::int64_t fordFulkerson(int source, int sink);
-    std::int64_t pushRelabel(int source, int sink);
+    std::int64_t fordFulkerson(int src, int sink);
+    std::int64_t pushRelabel(int src, int sink);
 };
 #endif
