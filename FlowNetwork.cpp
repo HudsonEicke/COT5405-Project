@@ -47,14 +47,14 @@ void FlowNetwork::updateFlow(int id, std::int64_t flow)
 
 std::int64_t FlowNetwork::fordFulkerson(int src, int sink)
 {
-
+    return 0; //replace when implemented
 }
 
 //add private methods for fordFulkerson here
 
 std::int64_t FlowNetwork::pushRelabel(int src, int sink)
 {
-
+    return 0; //replace when implemented
 }
 
 void FlowNetwork::preflow(int src)
@@ -64,7 +64,7 @@ void FlowNetwork::preflow(int src)
 
 bool FlowNetwork::push(int vertex)
 {
-
+    return false; //replace when implemented
 }
 
 void FlowNetwork::relabel(int vertex)
