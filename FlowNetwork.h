@@ -17,6 +17,7 @@ private:
     void preflow(int src);
     bool push(int vertex);
     void relabel(int vertex);
+    int findOverflowing(int src, int sink);
 
 public:
     explicit FlowNetwork(int vertexCount);

@@ -1,4 +1,5 @@
 #include<vector>
+#include<climits>
 #include"FlowNetwork.h"
 
 FlowNetwork::FlowNetwork(int vertexCount)
@@ -54,20 +55,108 @@ std::int64_t FlowNetwork::fordFulkerson(int src, int sink)
 
 std::int64_t FlowNetwork::pushRelabel(int src, int sink)
 {
-    return 0; //replace when implemented
+    preflow(src);
+
+    int nextVertex = findOverflowing(src, sink);
+    
+    //runs until all nodes excess other than the start and end are 0
+    while (nextVertex != -1)
+    {
+        if (!push(nextVertex))
+        {
+            relabel(nextVertex);
+        }
+
+        nextVertex = findOverflowing(src, sink);
+    }
+    
+    return vertexes[sink].excess;
 }
 
 void FlowNetwork::preflow(int src)
 {
-    
+    vertexes[src].height = vertexes.size();
+
+    for (int id : vertexes[src].adj)
+    {
+        if (edges[id].cap != 0)
+        {
+            updateFlow(id, edges[id].cap);
+            vertexes[edges[id].to].excess += edges[id].cap;
+        }
+    }
 }
 
 bool FlowNetwork::push(int vertex)
 {
-    return false; //replace when implemented
+    for (int id : vertexes[vertex].adj)
+    {
+        //checks to make sure the current edge has space and to vertex is lower
+        if (edges[id].residual() > 0 && vertexes[vertex].height > vertexes[edges[id].to].height)
+        {
+            //checks if the edge can't handle all the excess
+            if (edges[id].residual() < vertexes[vertex].excess)
+            {
+                vertexes[edges[id].to].excess += edges[id].residual();
+                vertexes[vertex].excess -= edges[id].residual();
+                updateFlow(id, edges[id].residual());
+            }
+            else
+            {
+                vertexes[edges[id].to].excess += vertexes[vertex].excess;
+                updateFlow(id, vertexes[vertex].excess);
+                vertexes[vertex].excess = 0;
+            }
+
+            return true;
+        }
+    }
+    
+    return false;
 }
 
 void FlowNetwork::relabel(int vertex)
 {
+    int minHeight = INT_MAX;
 
+    for (int id : vertexes[vertex].adj)
+    {
+        //skips maxed out edges
+        if (edges[id].flow == edges[id].cap)
+        {
+            continue;
+        }
+        
+        if (vertexes[edges[id].to].height < minHeight)
+        {
+            minHeight = vertexes[edges[id].to].height;
+        }
+    }
+    
+    //if no edge out of this vertex has room left
+    if (minHeight == INT_MAX)
+    {
+        return;
+    }
+    
+    //set height to one above the lowest neighbor with room so a push becomes possible
+    vertexes[vertex].height = minHeight + 1;
+}
+
+int FlowNetwork::findOverflowing(int src, int sink)
+{
+    for (int i = 0; i < vertexes.size(); i++)
+    {
+        if (i == src || i == sink)
+        {
+            continue;
+        }
+        
+        if (vertexes[i].excess > 0)
+        {
+            return i;
+        }
+    }
+    
+    return -1;
 }
