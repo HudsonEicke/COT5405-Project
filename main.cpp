@@ -2,20 +2,126 @@
 #include<stdexcept>
 #include<memory>
 #include<random>
+#include<array>
+#include<cstdint>
+#include<chrono>
+#include<fstream>
+#include<string>
+#include<limits>
 #include"Graph.h"
 #include"FlowNetwork.h"
 #include"main.h"
 
+//edge experiment
+constexpr int EDGE_TEST_VERTICES = 1000;
+constexpr std::int64_t EDGE_TEST_MAX_CAP = 10;
+constexpr std::array<int, 5> EDGE_TEST_EDGE_COUNTS = {1000, 2000, 4000, 8000, 16000};
+
+//vertex experiment
+constexpr int VERTEX_TEST_EDGES = 4000;
+constexpr std::int64_t VERTEX_TEST_MAX_CAP = 10;
+constexpr std::array<int, 5> VERTEX_TEST_VERTEX_COUNTS = {200, 400, 800, 1600, 3200};
+
+//capacity experiment
+constexpr int CAP_TEST_VERTICES = 200;
+constexpr int CAP_TEST_EDGES = 4000;
+constexpr std::array<std::int64_t, 5> CAP_TEST_MAX_CAPS = {10, 100, 1000, 10000, 100000};
+
+constexpr unsigned int DEFAULT_SEED = 12345;
+
 int main(int argc, char const *argv[])
 {
-    int trueEdges = 0;
-    unsigned int seed = 12345;
+    unsigned int seed = DEFAULT_SEED;
 
-    std::unique_ptr<FlowNetwork> network = generateFlowNetwork(100, 500, &trueEdges, 1, 20, seed);
+    //uses first argument as the seed if one is given
+    if (argc > 1)
+    {
+        std::string arg = argv[1];
+        std::size_t pos = 0;
+        unsigned long value = 0;
 
-    std::cout << trueEdges << std::endl;
+        try
+        {
+            //stoul accepts a leading '-' and wraps it, so reject it here
+            if (arg.empty() || arg[0] == '-')
+            {
+                throw std::invalid_argument("negative");
+            }
+            value = std::stoul(arg, &pos);
+        }
+        catch (const std::exception&)
+        {
+            pos = 0;
+        }
+
+        if (pos != arg.size() || value > std::numeric_limits<unsigned int>::max())
+        {
+            std::cerr << "Usage: " << argv[0] << " [seed]" << std::endl;
+            std::cerr << "seed must be a non-negative integer no larger than " << std::numeric_limits<unsigned int>::max() << std::endl;
+            return 1;
+        }
+
+        seed = static_cast<unsigned int>(value);
+    }
+
+    testRunner(seed);
 
     return 0;
+}
+
+void runTest(std::ofstream& file, int x, int vertices, int edges, int maxCap, unsigned int seed)
+{
+    int trueEdges = 0;
+    std::unique_ptr<FlowNetwork> network = generateFlowNetwork(vertices, edges, &trueEdges, 1, maxCap, seed);
+
+    int src = 0;
+    int sink = vertices - 1;
+
+    network->reset();
+    std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
+    std::int64_t ffFlow = network->fordFulkerson(src, sink);
+    std::chrono::steady_clock::time_point end = std::chrono::steady_clock::now();
+    std::int64_t ffTime = std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count();
+
+    network->reset();
+    start = std::chrono::steady_clock::now();
+    std::int64_t prFlow = network->pushRelabel(src, sink);
+    end = std::chrono::steady_clock::now();
+    std::int64_t prTime = std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count();
+
+    if (prFlow != ffFlow)
+    {
+        std::cout << "flows don't match at " << x << std::endl;
+    }
+
+    file << x << "," << vertices << "," << trueEdges << "," << ffFlow << "," << ffTime << "," << prTime << std::endl;
+}
+
+void testRunner(unsigned int seed)
+{
+    std::ofstream edgeFile("edge_test.csv");
+    edgeFile << "edges,vertices,true_edges,max_flow,ford_fulkerson_ns,push_relabel_ns" << std::endl;
+
+    for (int edges : EDGE_TEST_EDGE_COUNTS)
+    {
+        runTest(edgeFile, edges, EDGE_TEST_VERTICES, edges, EDGE_TEST_MAX_CAP, seed);
+    }
+
+    std::ofstream vertexFile("vertex_test.csv");
+    vertexFile << "vertices,vertices,true_edges,max_flow,ford_fulkerson_ns,push_relabel_ns" << std::endl;
+
+    for (int vertices : VERTEX_TEST_VERTEX_COUNTS)
+    {
+        runTest(vertexFile, vertices, vertices, VERTEX_TEST_EDGES, VERTEX_TEST_MAX_CAP, seed);
+    }
+
+    std::ofstream capFile("capacity_test.csv");
+    capFile << "max_cap,vertices,true_edges,max_flow,ford_fulkerson_ns,push_relabel_ns" << std::endl;
+
+    for (int cap : CAP_TEST_MAX_CAPS)
+    {
+        runTest(capFile, cap, CAP_TEST_VERTICES, CAP_TEST_EDGES, cap, seed);
+    }
 }
 
 std::unique_ptr<FlowNetwork> generateFlowNetwork(int vertexCount, int edgeCount, int* trueEdgeCount, int minCap, int maxCap, unsigned int seed)
