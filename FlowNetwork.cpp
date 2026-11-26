@@ -145,7 +145,7 @@ void FlowNetwork::relabel(int vertex)
 
 int FlowNetwork::findOverflowing(int src, int sink)
 {
-    for (int i = 0; i < vertexes.size(); i++)
+    for (int i = 0; i < (int)vertexes.size(); i++)
     {
         if (i == src || i == sink)
         {
