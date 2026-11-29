@@ -10,8 +10,8 @@ private:
     std::vector<Edge> edges;
     
     void updateFlow(int id, std::int64_t flow);
-
-    //For Ford-Fulkerson
+    //For Ford-Fulkerson DFS
+    std::int64_t dfs(int u, int sink, std::int64_t pushed, std::vector<bool>& visited);
 
     //For Push-Relabel
     void preflow(int src);

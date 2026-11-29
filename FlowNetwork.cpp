@@ -1,3 +1,5 @@
+#include<algorithm>
+#include<limits>
 #include<vector>
 #include<climits>
 #include"FlowNetwork.h"
@@ -46,12 +48,63 @@ void FlowNetwork::updateFlow(int id, std::int64_t flow)
     edges[id ^ 1].flow -= flow;
 }
 
-std::int64_t FlowNetwork::fordFulkerson(int src, int sink)
+//Ford-Fulkerson DFS 
+std::int64_t FlowNetwork::dfs(int u, int sink, std::int64_t pushed, std::vector<bool>& visited)
 {
-    return 0; //replace when implemented
+    if (u == sink) //Augmenting pathway found
+    {
+        return pushed;
+    }
+
+    visited[u] = true;
+
+    for (int edgeId : vertexes[u].adj)
+    {
+        const Edge& edge = edges[edgeId];
+        std::int64_t remaining = edge.residual();
+
+        if (!visited[edge.to] && remaining > 0)
+        {
+            std::int64_t bottleneck = dfs(edge.to, sink, std::min(pushed, remaining), visited);
+
+            if (bottleneck > 0)
+            {
+                updateFlow(edgeId, bottleneck);
+                return bottleneck;
+            }
+        }
+    }
+
+    return 0;
 }
 
-//add private methods for fordFulkerson here
+std::int64_t FlowNetwork::fordFulkerson(int src, int sink)
+{
+    //If source and sink are same vertex
+    if (src == sink)
+    {
+        return 0;
+    }
+
+    std::int64_t totalFlow = 0;
+    std::vector<bool> visited(vertexes.size()); //DFS array
+
+    while (true)
+    {
+        std::fill(visited.begin(), visited.end(), false); //reset DFS
+
+        std::int64_t pushed = dfs(src, sink, std::numeric_limits<std::int64_t>::max(), visited);
+
+        if (pushed == 0)
+        {
+            break;
+        }
+
+        totalFlow += pushed;
+    }
+
+    return totalFlow;
+}
 
 std::int64_t FlowNetwork::pushRelabel(int src, int sink)
 {
