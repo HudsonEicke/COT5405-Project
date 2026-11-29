@@ -83,11 +83,15 @@ void runTest(std::ofstream& file, int x, int vertices, int edges, int maxCap, un
     std::chrono::steady_clock::time_point end = std::chrono::steady_clock::now();
     std::int64_t ffTime = std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count();
 
+    std::cout << "Ford Fulkerson ran in " << ffTime << " nanoseconds with " << vertices << " verticies, " << trueEdges << " edges, and a max capacity of " << maxCap << std::endl;
+
     network->reset();
     start = std::chrono::steady_clock::now();
     std::int64_t prFlow = network->pushRelabel(src, sink);
     end = std::chrono::steady_clock::now();
     std::int64_t prTime = std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count();
+
+    std::cout << "Push Relabel ran in " << prTime << " nanoseconds with " << vertices << " verticies, " << trueEdges << " edges, and a max capacity of " << maxCap << std::endl;
 
     if (prFlow != ffFlow)
     {
@@ -101,6 +105,7 @@ void testRunner(unsigned int seed)
 {
     std::ofstream edgeFile("edge_test.csv");
     edgeFile << "edges,vertices,true_edges,max_flow,ford_fulkerson_ns,push_relabel_ns" << std::endl;
+    std::cout << "Edge Test" << std::endl;
 
     for (int edges : EDGE_TEST_EDGE_COUNTS)
     {
@@ -109,6 +114,7 @@ void testRunner(unsigned int seed)
 
     std::ofstream vertexFile("vertex_test.csv");
     vertexFile << "vertices,vertices,true_edges,max_flow,ford_fulkerson_ns,push_relabel_ns" << std::endl;
+    std::cout << std::endl << "Vertex Test" << std::endl;
 
     for (int vertices : VERTEX_TEST_VERTEX_COUNTS)
     {
@@ -117,6 +123,7 @@ void testRunner(unsigned int seed)
 
     std::ofstream capFile("capacity_test.csv");
     capFile << "max_cap,vertices,true_edges,max_flow,ford_fulkerson_ns,push_relabel_ns" << std::endl;
+    std::cout << std::endl << "Capacity Test" << std::endl;
 
     for (int cap : CAP_TEST_MAX_CAPS)
     {
