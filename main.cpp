@@ -54,6 +54,7 @@ int main(int argc, char const *argv[])
             pos = 0;
         }
 
+        //invalid seed entered
         if (pos != arg.size() || value > std::numeric_limits<unsigned int>::max())
         {
             std::cerr << "Usage: " << argv[0] << " [seed]" << std::endl;
@@ -69,6 +70,7 @@ int main(int argc, char const *argv[])
     return 0;
 }
 
+//runs a singular test
 void runTest(std::ofstream& file, int x, int vertices, int edges, int maxCap, unsigned int seed)
 {
     int trueEdges = 0;
@@ -77,6 +79,7 @@ void runTest(std::ofstream& file, int x, int vertices, int edges, int maxCap, un
     int src = 0;
     int sink = vertices - 1;
 
+    //ford fulkerson tests
     network->reset();
     std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
     std::int64_t ffFlow = network->fordFulkerson(src, sink);
@@ -85,6 +88,7 @@ void runTest(std::ofstream& file, int x, int vertices, int edges, int maxCap, un
 
     std::cout << "Ford Fulkerson ran in " << ffTime << " nanoseconds with " << vertices << " verticies, " << trueEdges << " edges, and a max capacity of " << maxCap << std::endl;
 
+    //push relabel tests
     network->reset();
     start = std::chrono::steady_clock::now();
     std::int64_t prFlow = network->pushRelabel(src, sink);
@@ -93,6 +97,7 @@ void runTest(std::ofstream& file, int x, int vertices, int edges, int maxCap, un
 
     std::cout << "Push Relabel ran in " << prTime << " nanoseconds with " << vertices << " verticies, " << trueEdges << " edges, and a max capacity of " << maxCap << std::endl;
 
+    //ensures both got the same flow
     if (prFlow != ffFlow)
     {
         std::cout << "flows don't match at " << x << std::endl;
@@ -101,6 +106,7 @@ void runTest(std::ofstream& file, int x, int vertices, int edges, int maxCap, un
     file << x << "," << vertices << "," << trueEdges << "," << ffFlow << "," << ffTime << "," << prTime << std::endl;
 }
 
+//runs all tests of the experiment
 void testRunner(unsigned int seed)
 {
     std::ofstream edgeFile("edge_test.csv");
@@ -131,6 +137,7 @@ void testRunner(unsigned int seed)
     }
 }
 
+//generates a random flow network that will have a path from source to sink
 std::unique_ptr<FlowNetwork> generateFlowNetwork(int vertexCount, int edgeCount, int* trueEdgeCount, int minCap, int maxCap, unsigned int seed)
 {
     if (vertexCount < 2 || edgeCount < 1 || minCap < 0 || maxCap < minCap)
