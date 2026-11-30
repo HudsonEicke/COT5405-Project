@@ -1,13 +1,17 @@
 #ifndef FLOWNETWORK_H
 #define FLOWNETWORK_H
 #include<vector>
+#include<queue>
 #include"Graph.h"
 
 class FlowNetwork
 {
 private:
-    std::vector<Vertex> vertexes;
+    std::vector<Vertex> vertices;
     std::vector<Edge> edges;
+
+    //For Push-Relabel
+    std::queue<int> overflowingVertices;
     
     void updateFlow(int id, std::int64_t flow);
     //For Ford-Fulkerson DFS
@@ -17,7 +21,6 @@ private:
     void preflow(int src);
     bool push(int vertex);
     void relabel(int vertex);
-    int findOverflowing(int src, int sink);
 
 public:
     explicit FlowNetwork(int vertexCount);

@@ -16,11 +16,10 @@ struct Vertex
 {
     std::vector<int> adj;
 
-    //For Ford-Fulkerson
-
     //For Push-Relabel
     int height = 0;
     std::int64_t excess = 0;
+    int currentEdge = 0;
 };
 
 #endif

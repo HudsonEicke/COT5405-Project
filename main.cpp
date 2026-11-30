@@ -187,7 +187,7 @@ std::unique_ptr<FlowNetwork> generateFlowNetwork(int vertexCount, int edgeCount,
         int count = 0;
         chosen.clear();
         
-        //runs until all edges are used or all vertexes have been chosen
+        //runs until all edges are used or all vertices have been chosen
         while (count < edgeForVertex && count < range)
         {
             int dest = destDist(rng);
@@ -218,7 +218,7 @@ std::unique_ptr<FlowNetwork> generateFlowNetwork(int vertexCount, int edgeCount,
         }
     }
     
-    //runs to make sure all vertexes have at least 1 incoming edge to ensure a path
+    //runs to make sure all vertices have at least 1 incoming edge to ensure a path
     for (int v = vertexCount - 1; v >= 1; v--)
     {
         if (!hasIncoming[v])
